@@ -427,19 +427,11 @@ Semanas 1-2      Semanas 3-4      Semanas 5-6      Semanas 7-8      Semanas 9-10
 
 | Papel | Nome | Contato |
 |-------|------|---------|
-| Líder do Projeto | @derick | derick@cafevisao.dev |
+| Líder do Projeto | @derick | derickdev2005@gmail.com |
 | Frontend Lead | @dev1 | - |
 | Backend Lead | @dev2 | - |
 | DB/Infra Lead | @dev3 | - |
 | ML Lead | @dev4 | - |
-
-**Dúvidas?** Abra uma [Discussion](https://github.com/seu-time/cafevisao/discussions) ou entre no Discord do time.
-
----
-
-## Licença
-
-Este projeto está sob a licença MIT. Ver [LICENSE](./LICENSE) para detalhes.
 
 ---
 
