@@ -131,11 +131,9 @@ O backlog completo com todas as tarefas organizadas por sprint e área está no 
 
 ```
 main                    ← Produção (protegida)
-├── develop             ← Integração contínua
-│   ├── feature/FE-001-setup-react
-│   ├── feature/BE-006-upload-endpoint
-│   └── feature/IA-005-treino-efficientnet
-└── release/v1.0        ← Sprint final, apenas fixes
+├── feature/FE-001-setup-react
+├── feature/BE-006-upload-endpoint
+└── feature/IA-005-treino-efficientnet
 ```
 
 ### Convenção de Commits
@@ -156,11 +154,10 @@ chore(database): adiciona migration para tabela soil_data
 
 ### Pull Requests
 
-- **Branch de origem:** `feature/ISSUE-titulo`
-- **Branch de destino:** `develop`
-- **Review obrigatório:** 1 aprovação de outro dev da mesma área
-- **CI obrigatório:** Tests passando + lint OK
-- **Squash merge** ao fazer merge em `develop`
+- **Branch de origem:** `feature/titulo-descritivo`
+- **Branch de destino:** `main`
+- **Review obrigatório:** 1 aprovação
+- **Squash merge** recomendado
 
 ---
 
@@ -172,9 +169,9 @@ name: CI
 
 on:
   push:
-    branches: [develop, main]
+    branches: [main]
   pull_request:
-    branches: [develop]
+    branches: [main]
 
 jobs:
   backend-tests:
