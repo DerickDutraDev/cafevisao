@@ -6,7 +6,6 @@
 ![CaféVisão](https://img.shields.io/badge/status-em%20desenvolvimento-orange)
 ![Python](https://img.shields.io/badge/python-3.12+-blue)
 ![React](https://img.shields.io/badge/react-19-61DAFB)
-![License](https://img.shields.io/badge/license-MIT-green)
 
 ---
 
@@ -226,12 +225,6 @@ jobs:
 | ML Lead | @dev4 | - |
 
 **Dúvidas?** Abra uma [Discussion](https://github.com/DerickDutraDev/cafevisao/discussions) ou entre no Discord do time.
-
----
-
-## Licença
-
-Este projeto está sob a licença MIT. Ver [LICENSE](./LICENSE) para detalhes.
 
 ---
 
