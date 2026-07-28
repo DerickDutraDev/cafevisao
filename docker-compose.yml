@@ -1,0 +1,102 @@
+version: "3.9"
+
+services:
+  # ─── Frontend (React + Vite) ─────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_SUPABASE_URL=http://supabase:54321
+      - VITE_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+    depends_on:
+      - backend
+    networks:
+      - cafevisao-net
+
+  # ─── Backend (FastAPI) ───────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@supabase:5432/postgres
+      - REDIS_URL=redis://redis:6379
+      - SUPABASE_URL=http://supabase:54321
+      - SUPABASE_KEY=${SUPABASE_SERVICE_KEY}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - ENVIRONMENT=development
+    depends_on:
+      - redis
+      - supabase
+    networks:
+      - cafevisao-net
+
+  # ─── ML Worker (ARQ + ONNX + OpenCV) ─────────────────
+  ml-worker:
+    build:
+      context: ./ml-worker
+      dockerfile: Dockerfile
+    volumes:
+      - ./ml-worker:/app
+      - ./models:/models:ro
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - MODEL_PATH=/models/coffee_leaf.onnx
+      - SUPABASE_URL=http://supabase:54321
+      - SUPABASE_KEY=${SUPABASE_SERVICE_KEY}
+    depends_on:
+      - redis
+      - backend
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    networks:
+      - cafevisao-net
+
+  # ─── Redis ───────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - cafevisao-net
+
+  # ─── Supabase (Self-hosted) ──────────────────────────
+  supabase:
+    image: supabase/supabase-dev:latest
+    ports:
+      - "54321:54321"  # Kong (API Gateway)
+      - "3000:3000"    # Studio (Admin UI)
+      - "54322:5432"   # Postgres direto
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+    volumes:
+      - supabase-data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - cafevisao-net
+
+volumes:
+  redis-data:
+  supabase-data:
+
+networks:
+  cafevisao-net:
+    driver: bridge
