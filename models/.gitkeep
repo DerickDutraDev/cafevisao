@@ -1,0 +1,3 @@
+# Modelos ONNX (adicionados via gitignore, muito grandes para GitHub)
+# Os modelos serão baixados/distribuídos separadamente
+# Ver docs/ML-MODEL.md para instruções de como obter os modelos
