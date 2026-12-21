@@ -1,17 +1,15 @@
-import asyncio
-from arq import create_pool
+"""Legacy ARQ entry point. The portfolio application runs in docs/index.html."""
 from arq.connections import RedisSettings
 
+
 async def analyze_leaf(ctx, image_path: str, species: str = "arabica"):
-    """Analyze coffee leaf image for diseases and deficiencies."""
-    print(f"Analyzing {image_path} for species: {species}")
-    # TODO: Implement ONNX inference
-    return {
-        "diagnosis": "healthy",
-        "confidence": 0.95,
-        "bounding_boxes": []
-    }
+    """Fail explicitly when invoked without a validated inference model."""
+    raise RuntimeError(
+        "No trained diagnostic model is installed. "
+        "Use the browser application for descriptive color analysis."
+    )
+
 
 class WorkerSettings:
     functions = [analyze_leaf]
-    redis_settings = RedisSettings(host='redis', port=6379)
+    redis_settings = RedisSettings(host="redis", port=6379)
