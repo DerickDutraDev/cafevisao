@@ -1,6 +1,6 @@
 # Requisitos de produto e critérios de aceite
 
-Agrônomos, produtores e pesquisadores registram observações de campo por conta. A unidade do histórico é uma análise de uma única folha. A espécie é declarada pela pessoa no envio.
+Agrônomos, produtores e pesquisadores registram observações de campo por conta. A unidade do histórico é uma análise de uma única folha. O formulário do piloto envia Arábica. A API também reconhece o identificador conilon, com falha explícita enquanto o modelo estiver indisponível.
 
 | ID | Requisito | Aceite |
 |---|---|---|

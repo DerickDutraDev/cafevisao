@@ -11,6 +11,10 @@ O CaféVisão é um piloto de **triagem de folhas de café Arábica por fotograf
 | Privacidade | Cada conta consulta apenas suas análises e relatórios. A inferência roda localmente com os pesos ONNX incluídos no repositório. |
 | Escopo | Conilon e deficiências nutricionais ficam para etapas futuras. O pH opcional acompanha o relatório como dado de campo. |
 
+## Prévia no celular
+
+<img src="docs/login.png" width="30%" alt="Login do CaféVisão"> <img src="docs/amostra.png" width="30%" alt="Captura da folha e registro de pH"> <img src="docs/painel.png" width="30%" alt="Painel de acompanhamento de uma conta de teste">
+
 ## Experimentar o fluxo completo
 
 **Pré-requisitos:** Git, Python 3.12+, Docker com Compose v2 e Supabase CLI (versão testada: 2.113.0). Com o Docker iniciado, execute:
@@ -50,4 +54,6 @@ npm --prefix frontend run build
 
 [Requisitos e critérios de aceite](docs/REQUISITOS.md) · [Guia do ambiente](docs/DOCKER-SETUP.md) · [Execuções no GitHub Actions](https://github.com/DerickDutraDev/cafevisao/actions/workflows/ci.yml)
 
-Ilustração botânica de A. Bernecker, acervo do [Naturalis Biodiversity Center, L.0939590](https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_L.0939590_-_Bernecker,_A._-_Coffea_arabica_Linnaeus_-_Artwork.jpeg).
+O painel resume as dez análises mais recentes da conta. A busca do histórico filtra a página aberta. Interface adaptada do [DashGo de GabriellArthur](https://github.com/GabriellArthur/DashGo-ReactJs), sob [licença MIT](frontend/public/DashGo-LICENSE.txt).
+
+Login inspirado no [Login Page 01 da Colorlib](https://github.com/ColorlibHQ/login-form-templates/tree/main/login-page-01). Fotografia de [Forest e Kim Starr](https://commons.wikimedia.org/wiki/File:Starr_070308-5472_Coffea_arabica.jpg), redimensionada e convertida para WebP, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
