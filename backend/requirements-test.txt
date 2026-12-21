@@ -1,0 +1,4 @@
+-r requirements.txt
+-r ../ml-worker/requirements-ml.txt
+pytest>=8,<10
+onnx>=1.16,<2

@@ -1,21 +1,49 @@
 # CaféVisão
 
-Ferramenta de portfólio para explorar a distribuição de cores em fotografias de folhas de café. O tema surgiu em uma proposta acadêmica de grupo. Esta versão dá continuidade individual ao projeto com um fluxo de análise executado no navegador.
+[![CI/CD do CaféVisão](https://github.com/DerickDutraDev/cafevisao/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DerickDutraDev/cafevisao/actions/workflows/ci.yml)
 
-## Experimentar
+O CaféVisão é um piloto de **triagem de folhas de café Arábica por fotografia**. A pessoa envia uma foto aproximada da região da folha, acompanha a análise no histórico privado e pode baixar um relatório PDF com o resultado, a confiança do modelo e uma orientação.
 
-Baixe o ZIP em **Code → Download ZIP**, extraia e abra **docs/index.html** no Chrome ou Edge. Não é necessário instalar dependências. Clique em **Experimentar com ilustração** para explorar os controles ou escolha uma fotografia JPEG, PNG ou WebP de até 12 MB.
+| O que avaliar | Comportamento do piloto |
+|---|---|
+| Cobertura | Cinco classes: cercosporiose, aspecto saudável, ferrugem, bicho-mineiro e mancha de Phoma. |
+| Incerteza | Abaixo de 75% de confiança, o resultado aparece como inconclusivo. Essa porcentagem é um limiar de decisão. A acurácia em lavouras brasileiras ainda precisa ser medida. |
+| Privacidade | Cada conta consulta apenas suas análises e relatórios. A inferência roda localmente com os pesos ONNX incluídos no repositório. |
+| Escopo | Conilon e deficiências nutricionais ficam para etapas futuras. O pH opcional acompanha o relatório como dado de campo. |
 
-1. Centralize a folha na fotografia. Informe Arábica ou Conilon se souber a espécie.
-2. Ajuste o retângulo central para reduzir a presença do fundo.
-3. Consulte a porcentagem de verde, amarelo, marrom e outras cores. Use **Imprimir ou salvar PDF** para guardar a foto, a região selecionada e os resultados.
+## Experimentar o fluxo completo
+
+**Pré-requisitos:** Git, Python 3.12+, Docker com Compose v2 e Supabase CLI (versão testada: 2.113.0). Com o Docker iniciado, execute:
+
+```sh
+git clone https://github.com/DerickDutraDev/cafevisao.git
+cd cafevisao
+python scripts/local.py setup
+docker compose up -d --build
+```
+
+1. Abra a [aplicação local](http://localhost:5173), crie uma conta e entre.
+2. Envie uma foto aproximada de uma folha de Arábica em JPEG ou PNG, com até 8 MiB e 16 megapixels.
+3. Acompanhe o histórico até a análise sair da fila. Abra o PDF para conferir o resultado e os dados da amostra.
+
+Para encerrar preservando os dados, execute `docker compose down` e `supabase stop`. O projeto também inclui uma [demonstração estática](docs/index.html) de análise visual no navegador. O roteiro acima exercita a aplicação com autenticação, banco e IA.
 
 ## Como funciona
 
-A aplicação usa JavaScript e Canvas 2D. Redimensiona a foto para até 900 pixels no maior lado, descarta pixels com alfa abaixo de 128 e classifica o restante por faixas de matiz, saturação e brilho. Cada porcentagem usa como denominador os pixels considerados na região. A imagem permanece no dispositivo.
+O frontend React envia a imagem à API FastAPI. A API verifica a sessão no Supabase Auth e grava a amostra no PostgreSQL. Um worker agendado por ARQ e Redis executa o EfficientNet-B0 com ONNX Runtime e salva o resultado. O histórico e o PDF consultam esse registro. [API interativa local](http://localhost:8000/docs) · [Origem, licença e limitações do modelo](docs/ML-MODEL.md)
 
-## Limitações e origem
+## Testes e entrega contínua
 
-A classificação descreve cores e depende da luz e do recorte. A espécie é informada pela pessoa que envia a foto. Identificar doenças e recomendar tratamentos exigiria dados rotulados e validação agronômica.
+O GitHub Actions executa os testes unitários e de integração com Supabase e o modelo ONNX, além de lint e build do frontend. A integração cobre o envio autenticado, o isolamento entre contas, o PDF e a comparação do resultado com o modelo original. Após a aprovação dessas verificações em um push para `main`, a execução disponibiliza um ZIP do projeto com os pesos, identificado pelo SHA do commit. Baixe-o em **Actions → execução → Artifacts**. A publicação desse pacote é a etapa de entrega contínua.
 
-O protótipo acadêmico original incluía estruturas para React, FastAPI, Redis, Supabase e um worker de inferência. O diretório models não trazia pesos treinados e o worker retornava um resultado fixo. Esses componentes históricos não participam do fluxo demonstrável em docs/index.html.
+Para repetir as verificações localmente, inicie o Supabase pelo setup acima, ative um ambiente virtual Python e use Node.js 22 com npm:
+
+```sh
+python -m pip install -r backend/requirements-test.txt
+python scripts/local.py test
+npm --prefix frontend ci
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+[Requisitos e critérios de aceite](docs/REQUISITOS.md) · [Guia do ambiente](docs/DOCKER-SETUP.md) · [Execuções no GitHub Actions](https://github.com/DerickDutraDev/cafevisao/actions/workflows/ci.yml)

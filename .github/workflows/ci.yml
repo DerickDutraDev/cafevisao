@@ -1,0 +1,51 @@
+name: CaféVisão CI/CD
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.113.0
+      - run: python scripts/local.py setup
+      - run: pip install -r backend/requirements-test.txt
+      - run: python scripts/local.py test
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+  delivery:
+    name: Pacote do piloto
+    needs: [integration, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empacotar revisão testada
+        run: git archive --format=zip --prefix=cafevisao/ -o "$RUNNER_TEMP/cafevisao.zip" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cafevisao-${{ github.sha }}
+          path: ${{ runner.temp }}/cafevisao.zip
+          compression-level: 0
+          if-no-files-found: error
