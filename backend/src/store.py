@@ -30,9 +30,10 @@ def history(owner, offset, limit):
         ).fetchall()
 
 
-def lookup(owner, identifier):
+def lookup(owner, identifier, *, include_image=False):
+    columns = FIELDS + ", image" if include_image else FIELDS
     with database() as db:
         return db.execute(
-            f"select {FIELDS} from analyses where owner_id=%s and id=%s",
+            f"select {columns} from analyses where owner_id=%s and id=%s",
             (owner, identifier),
         ).fetchone()

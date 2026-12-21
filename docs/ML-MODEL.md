@@ -10,6 +10,8 @@ Pesos de Huyt, revisão 252d26841543befab22880876f8ca91543230aab, publicados sob
 
 O worker orienta a imagem pelo EXIF, converte para RGB, redimensiona o lado menor para 256 pixels com interpolação bicúbica e recorta os 224 × 224 pixels centrais. O tensor NCHW float32 contém intensidades entre zero e um. A primeira saída contém cinco probabilidades. Abaixo do limiar configurado em MODEL_CONFIDENCE_THRESHOLD (padrão 0.75), o histórico registra resultado inconclusivo.
 
+Nas novas análises inconclusivas, o campo `diagnosis` permanece nulo. A orientação registra a classe mais provável, a pontuação e o limiar usado no processamento. O histórico e o PDF usam essa orientação sem recalcular previsões antigas.
+
 O perfil de pré-processamento acompanha o modelo nos metadados ONNX. Modelos anteriores sem esse perfil usam o redimensionamento bilinear original. O diretório models/conilon está reservado para um modelo validado dessa espécie.
 
 ## Reproduzir a conversão

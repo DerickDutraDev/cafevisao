@@ -28,7 +28,12 @@ def interpret(scores, labels, threshold):
     index = int(scores.argmax())
     confidence = float(scores[0, index])
     if confidence < threshold:
-        return ("inconclusive", None, confidence, "Refaça a foto com iluminação uniforme e consulte um agrônomo.")
+        score = f"{confidence:.1%}".replace(".", ",")
+        cutoff = f"{threshold * 100:g}%".replace(".", ",")
+        explanation = (f"A hipótese com maior pontuação foi {labels[index]['name']} ({score}), "
+                       f"abaixo do limiar de {cutoff}. Fotografe novamente a região da folha "
+                       "com iluminação uniforme e consulte um agrônomo.")
+        return ("inconclusive", None, confidence, explanation)
     label = labels[index]
     return ("completed", label["name"], confidence, label["recommendation"])
 

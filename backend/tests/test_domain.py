@@ -13,6 +13,9 @@ def test_threshold(scores, expected):
     result = interpret(np.array([scores]), LABELS, .75)
     assert result[0] == expected
     assert result[1] == ("B" if expected == "completed" else None)
+    if expected == "inconclusive":
+        assert "B (70,0%)" in result[3]
+        assert "limiar de 75%" in result[3]
 
 
 @pytest.mark.parametrize("scores", [[[float("nan"), 0]], [[1, 1]], [[1]], [[-1, 2]]])

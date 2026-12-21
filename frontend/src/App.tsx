@@ -29,6 +29,8 @@ function Login() {
 
 function Dashboard({ session }: { session: Session }) {
   const token = session.access_token
+  const [preview, setPreview] = useState('')
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
   const [rows, setRows] = useState<Analysis[]>([])
   const [page, setPage] = useState(0)
   const [revision, refresh] = useState(0)
@@ -58,7 +60,7 @@ function Dashboard({ session }: { session: Session }) {
     setBusy(true)
     try {
       await request('/analyses', token, { method: 'POST', body: data })
-      form.reset(); setPage(0); refresh(x => x + 1); setNotice('Imagem enviada para análise.')
+      form.reset(); setPreview(''); setPage(0); refresh(x => x + 1); setNotice('Imagem enviada para análise.')
     } catch (err) { setNotice(message(err)) } finally { setBusy(false) }
   }
 
@@ -75,19 +77,27 @@ function Dashboard({ session }: { session: Session }) {
     <div className="grid"><section><h2>Nova análise</h2><form onSubmit={submit}>
       <p>Triagem experimental de Arábica. Fotografe de perto a região da folha que deseja avaliar.</p>
       <label>Espécie<select name="species"><option value="arabica">Arábica</option><option value="conilon" disabled>Conilon · em avaliação</option></select></label>
-      <label>Foto da região da folha<input name="image" type="file" accept="image/jpeg,image/png" required/></label><small>JPEG ou PNG · até 8 MiB e 16 megapixels</small>
+      <label className="upload">
+        {preview ? <img src={preview} alt="Prévia da amostra"/> : <span aria-hidden="true">↑</span>}
+        {preview ? 'Trocar fotografia' : 'Selecionar fotografia'}
+        <input name="image" type="file" accept="image/jpeg,image/png" required
+          onChange={event => {
+            const file = event.target.files?.[0]
+            setPreview(file ? URL.createObjectURL(file) : '')
+          }}/>
+      </label><small>JPEG ou PNG · até 8 MiB e 16 megapixels</small>
       <label>pH do solo (opcional)<input name="soil_ph" type="number" min="0" max="14" step="any"/></label>
       <button disabled={busy}>{busy ? 'Enviando…' : 'Analisar folha'}</button></form>
       <p role="status">{notice}</p></section><section><h2>Histórico</h2>
       {rows.length > 0 && <details><summary>Distribuição desta página</summary>{Object.entries(statusNames).map(([key, label]) =>
         <div key={key}>{label} <meter min={0} max={rows.length} value={rows.filter(r => r.status === key).length}/> {rows.filter(r => r.status === key).length}</div>)}</details>}
-      {!rows.length && <p>Nenhuma análise nesta página.</p>}
-      {rows.map(r => <article key={r.id}><small>{new Date(r.created_at).toLocaleString('pt-BR')} · {r.species === 'arabica' ? 'Arábica' : 'Conilon'}</small>
-      <h3>{r.diagnosis || statusNames[r.status]}</h3>{r.confidence !== null && <p>Confiança · {(r.confidence * 100).toFixed(1)}%</p>}
+      {!rows.length && <p>As análises enviadas aparecerão aqui.</p>}
+      {rows.map(r => <article key={r.id} className={r.status}><small>{new Date(r.created_at).toLocaleString('pt-BR')} · {r.species === 'arabica' ? 'Arábica' : 'Conilon'}</small>
+      <h3>{r.diagnosis || statusNames[r.status]}</h3>{r.confidence !== null && <p>Maior pontuação · {r.confidence.toLocaleString('pt-BR', {style: 'percent', minimumFractionDigits: 1})}</p>}
       {r.soil_ph !== null && <p>pH do solo · {r.soil_ph}</p>}<p>{r.recommendation}</p>
       {(r.status === 'completed' || r.status === 'inconclusive') && <button className="link" onClick={() => void download(r.id)}>Baixar PDF</button>}</article>)}
-      <footer><button disabled={!page} onClick={() => setPage(page-1)}>Anterior</button><span>Página {page+1}</span>
-      <button disabled={rows.length < 10} onClick={() => setPage(page+1)}>Próxima</button></footer></section></div></>
+      {(page > 0 || rows.length === 10) && <footer><button disabled={!page} onClick={() => setPage(page-1)}>Anterior</button><span>Página {page+1}</span>
+      <button disabled={rows.length < 10} onClick={() => setPage(page+1)}>Próxima</button></footer>}</section></div></>
 }
 
 export default function App() {
@@ -96,6 +106,6 @@ export default function App() {
     const { data } = auth.onAuthStateChange((_event, next) => setSession(next))
     return () => data.subscription.unsubscribe()
   }, [])
-  return <main><header><h1>CaféVisão</h1><p>Análise de folhas de café por visão computacional</p></header>
+  return <main className={session ? 'workspace' : 'welcome'}><header><h1>CaféVisão</h1><p>Triagem de folhas de café Arábica</p></header>
     {session ? <Dashboard key={session.user.id} session={session}/> : <Login/>}</main>
 }
