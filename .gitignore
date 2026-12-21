@@ -51,6 +51,7 @@ coverage/
 *.pth
 models/*.onnx
 !models/.gitkeep
+!models/arabica/model.onnx
 
 # Planning (local only)
 .planning/
@@ -61,3 +62,7 @@ models/*.onnx
 # Misc
 .cache/
 .tmp/
+
+*.tsbuildinfo
+supabase/.branches/
+supabase/.temp/

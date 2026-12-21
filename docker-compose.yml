@@ -1,102 +1,32 @@
-version: "3.9"
-
+x-db: &database
+  DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:54322/postgres}
 services:
-  # ─── Frontend (React + Vite) ─────────────────────────
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    environment:
-      - VITE_API_URL=http://localhost:8000
-      - VITE_SUPABASE_URL=http://supabase:54321
-      - VITE_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
-    depends_on:
-      - backend
-    networks:
-      - cafevisao-net
-
-  # ─── Backend (FastAPI) ───────────────────────────────
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./backend:/app
+    build: ./backend
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@supabase:5432/postgres
-      - REDIS_URL=redis://redis:6379
-      - SUPABASE_URL=http://supabase:54321
-      - SUPABASE_KEY=${SUPABASE_SERVICE_KEY}
-      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
-      - ENVIRONMENT=development
-    depends_on:
-      - redis
-      - supabase
-    networks:
-      - cafevisao-net
-
-  # ─── ML Worker (ARQ + ONNX + OpenCV) ─────────────────
-  ml-worker:
-    build:
-      context: ./ml-worker
-      dockerfile: Dockerfile
-    volumes:
-      - ./ml-worker:/app
-      - ./models:/models:ro
+      <<: *database
+      SUPABASE_URL: ${SUPABASE_INTERNAL_URL:-http://host.docker.internal:54321}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?Execute o setup}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./backend:/app"]
+  frontend:
+    build: ./frontend
     environment:
-      - REDIS_URL=redis://redis:6379
-      - MODEL_PATH=/models/coffee_leaf.onnx
-      - SUPABASE_URL=http://supabase:54321
-      - SUPABASE_KEY=${SUPABASE_SERVICE_KEY}
-    depends_on:
-      - redis
-      - backend
-    deploy:
-      resources:
-        limits:
-          memory: 1G
-    networks:
-      - cafevisao-net
-
-  # ─── Redis ───────────────────────────────────────────
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-http://localhost:54321}
+      VITE_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?Execute o setup}
+    ports: ["127.0.0.1:5173:5173"]
+    volumes: ["./frontend:/app", "/app/node_modules"]
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    command: redis-server --appendonly yes
-    networks:
-      - cafevisao-net
-
-  # ─── Supabase (Self-hosted) ──────────────────────────
-  supabase:
-    image: supabase/supabase-dev:latest
-    ports:
-      - "54321:54321"  # Kong (API Gateway)
-      - "3000:3000"    # Studio (Admin UI)
-      - "54322:5432"   # Postgres direto
+  ml-worker:
+    build: ./ml-worker
     environment:
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
-      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
-    volumes:
-      - supabase-data:/var/lib/postgresql/data
-      - ./supabase/migrations:/docker-entrypoint-initdb.d
-    networks:
-      - cafevisao-net
-
-volumes:
-  redis-data:
-  supabase-data:
-
-networks:
-  cafevisao-net:
-    driver: bridge
+      <<: *database
+      REDIS_URL: redis://redis:6379
+      MODEL_DIR: /models
+      MODEL_CONFIDENCE_THRESHOLD: ${MODEL_CONFIDENCE_THRESHOLD:-0.75}
+    depends_on: [redis]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./ml-worker:/app", "./models:/models:ro"]

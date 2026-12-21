@@ -1,0 +1,7 @@
+[
+  {"source":"Cerscospora","name":"Cercosporiose","recommendation":"Registre a distribuição das manchas e confirme a hipótese com um agrônomo."},
+  {"source":"Healthy","name":"Aspecto saudável","recommendation":"Acompanhe a evolução da folha. A classificação considera apenas as condições do piloto."},
+  {"source":"Leaf_rust","name":"Ferrugem","recommendation":"Fotografe também a face inferior da folha para avaliação por um agrônomo."},
+  {"source":"Miner","name":"Bicho-mineiro","recommendation":"Registre outras folhas com lesões semelhantes para avaliação da lavoura."},
+  {"source":"Phoma","name":"Mancha de Phoma","recommendation":"Registre folhas e ramos afetados e solicite confirmação agronômica."}
+]

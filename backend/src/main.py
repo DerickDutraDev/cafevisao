@@ -26,3 +26,6 @@ async def root():
         "version": "0.1.0",
         "docs": "/docs"
     }
+
+from .analyses import router
+app.include_router(router)
