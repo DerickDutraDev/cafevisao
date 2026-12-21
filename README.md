@@ -24,7 +24,9 @@ docker compose up -d --build
 
 1. Abra a [aplicação local](http://localhost:5173), crie uma conta e entre.
 2. Envie uma foto aproximada de uma folha de Arábica em JPEG ou PNG, com até 8 MiB e 16 megapixels.
-3. Acompanhe o histórico até a análise sair da fila. Abra o PDF para conferir o resultado e os dados da amostra.
+3. Confira a prévia e clique em **Analisar folha**. Acompanhe o histórico e clique em **Baixar PDF** para conferir a foto, a pontuação, a orientação e os dados da amostra.
+
+Em novas análises inconclusivas, o histórico e o PDF mostram a hipótese mais provável e explicam por que a pontuação ficou abaixo do limiar. Registros antigos preservam a orientação original.
 
 Para encerrar preservando os dados, execute `docker compose down` e `supabase stop`. O projeto também inclui uma [demonstração estática](docs/index.html) de análise visual no navegador. O roteiro acima exercita a aplicação com autenticação, banco e IA.
 
@@ -47,3 +49,5 @@ npm --prefix frontend run build
 ```
 
 [Requisitos e critérios de aceite](docs/REQUISITOS.md) · [Guia do ambiente](docs/DOCKER-SETUP.md) · [Execuções no GitHub Actions](https://github.com/DerickDutraDev/cafevisao/actions/workflows/ci.yml)
+
+Ilustração botânica de A. Bernecker, acervo do [Naturalis Biodiversity Center, L.0939590](https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_L.0939590_-_Bernecker,_A._-_Coffea_arabica_Linnaeus_-_Artwork.jpeg).

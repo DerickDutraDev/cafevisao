@@ -11,7 +11,7 @@ Agrônomos, produtores e pesquisadores registram observações de campo por cont
 | RF05 | Interpretar probabilidades | Selecionar o catálogo e o modelo da espécie. Resultado acima ou igual ao limiar inclui classe, confiança e orientação do catálogo. Abaixo dele, exibir inconclusivo. |
 | RF06 | Comunicar falha | Ausência do modelo, catálogo inválido ou inferência incompatível encerram a análise com falha, sem diagnóstico. |
 | RF07 | Acompanhar e consultar | A interface atualiza itens pendentes. API oferece SSE e histórico paginado do proprietário. Distribuição por estado considera os registros da página exibida. |
-| RF08 | Exportar relatório | PDF de uma análise concluída ou inconclusiva com data, espécie, pH, confiança, resultado e orientação. Demais estados retornam 409. |
+| RF08 | Exportar relatório | PDF de uma análise concluída ou inconclusiva com foto, data no horário de Brasília, espécie, pH, pontuação, resultado e orientação. Demais estados retornam 409. |
 
 ## Contrato técnico
 

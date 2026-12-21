@@ -8,9 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import Response, StreamingResponse
 from PIL import Image, UnidentifiedImageError
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate
-from xml.sax.saxutils import escape
+from .report import render_report
 
 from . import store
 from .security import current_user
@@ -73,19 +71,10 @@ async def events(identifier: UUID, owner: UUID = Depends(current_user)):
 
 @router.get("/{identifier}/report")
 def report(identifier: UUID, owner: UUID = Depends(current_user)):
-    row = analysis(identifier, owner)
+    row = store.lookup(owner, identifier, include_image=True)
+    if row is None:
+        raise HTTPException(404, "Análise inexistente.")
     if row["status"] not in ("completed", "inconclusive"):
         raise HTTPException(409, "Relatório disponível após a inferência.")
-    output = io.BytesIO()
-    styles = getSampleStyleSheet()
-    story = [Paragraph("CaféVisão | Relatório de análise", styles["Title"])]
-    story.append(Paragraph("Triagem experimental de imagem. Confirme a hipótese com um agrônomo.", styles["BodyText"]))
-    for label, value in [("Identificação", identifier), ("Data", row["created_at"]),
-                         ("Espécie", row["species"]), ("pH do solo", row["soil_ph"]),
-                         ("Resultado", row["diagnosis"] or "Inconclusivo"),
-                         ("Confiança", f"{row['confidence']:.1%}"),
-                         ("Orientação", row["recommendation"])]:
-        story.append(Paragraph(f"<b>{label}</b> · {escape(str(value if value is not None else 'Sem registro'))}", styles["BodyText"]))
-    SimpleDocTemplate(output).build(story)
-    return Response(output.getvalue(), media_type="application/pdf",
+    return Response(render_report(row), media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="cafevisao-{identifier}.pdf"'})
